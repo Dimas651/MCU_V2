@@ -1,0 +1,239 @@
+{
+  "entities": {
+    "LearningNote": {
+      "title": "LearningNote",
+      "description": "Personal study note about Data Analyst systems, formulas, and patterns.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["INTITO", "WASTE", "PROCESS", "DAILY_SO", "PENYUSUTAN", "VARIANCE", "SOLD_ITEM", "RUMUS", "UMUM"]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "mastery": {
+          "type": "string",
+          "enum": ["BARU", "LATIHAN", "PAHAM"]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list of up to 10 short topic tags."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "category", "content", "mastery", "pinned", "tags", "createdAt", "updatedAt"]
+    },
+    "StoreNote": {
+      "title": "StoreNote",
+      "description": "Store profile capturing operational habits, PIC, and key context.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "storeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "picName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "characteristics": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "generalNotes": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "storeName", "region", "picName", "characteristics", "generalNotes", "createdAt", "updatedAt"]
+    },
+    "StoreIssue": {
+      "title": "StoreIssue",
+      "description": "Logged issue or recurring problem for a specific store.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "storeNoteId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "tab": {
+          "type": "string",
+          "enum": ["INTITO", "WASTE", "PROCESS", "DAILY_SO", "PENYUSUTAN", "VARIANCE", "SOLD_ITEM", "LAINNYA"]
+        },
+        "incidentDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["RENDAH", "SEDANG", "TINGGI"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["TERBUKA", "DIPANTAU", "SELESAI"]
+        },
+        "chronology": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "rootCause": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "solution": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "storeNoteId", "title", "tab", "incidentDate", "severity", "status", "chronology", "rootCause", "solution", "createdAt", "updatedAt"]
+    },
+    "CaseBreakdown": {
+      "title": "CaseBreakdown",
+      "description": "Structured 5 Whys problem analysis and breakdown worksheet.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "storeName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tab": {
+          "type": "string",
+          "enum": ["INTITO", "WASTE", "PROCESS", "DAILY_SO", "PENYUSUTAN", "VARIANCE", "SOLD_ITEM", "LAINNYA"]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["HIPOTESIS", "TERBUKTI"]
+        },
+        "symptoms": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "dataSnapshot": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "checklist": {
+          "type": "array",
+          "description": "Bounded list of up to 10 verified investigation checklist keys."
+        },
+        "whys": {
+          "type": "array",
+          "description": "Bounded list of up to 5 sequential Why explanations."
+        },
+        "rootCauseCategory": {
+          "type": "string",
+          "enum": ["HUMAN_ERROR", "RUMUS_SHEET", "OPERASIONAL", "UOM_KONVERSI", "DOKUMEN_SJ", "LAINNYA"]
+        },
+        "rootCauseSummary": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "solution": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "keyTakeaway": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "storeName", "tab", "confidence", "symptoms", "dataSnapshot", "checklist", "whys", "rootCauseCategory", "rootCauseSummary", "solution", "keyTakeaway", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "LearningNote" },
+      "description": "Private Data Analyst study notes scoped per authenticated user."
+    },
+    "/users/{userId}/storeNotes/{storeNoteId}": {
+      "schema": { "$ref": "StoreNote" },
+      "description": "Private store profiles and operational notes scoped per user."
+    },
+    "/users/{userId}/storeNotes/{storeNoteId}/issues/{issueId}": {
+      "schema": { "$ref": "StoreIssue" },
+      "description": "Issue logs attached to a specific store note."
+    },
+    "/users/{userId}/caseBreakdowns/{caseId}": {
+      "schema": { "$ref": "CaseBreakdown" },
+      "description": "Structured 5 Whys problem breakdown worksheets scoped per user."
+    }
+  }
+}

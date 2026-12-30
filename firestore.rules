@@ -1,0 +1,238 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidShortList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 1000));
+    }
+
+    function isValidNoteCategory(cat) {
+      return cat in ['INTITO', 'WASTE', 'PROCESS', 'DAILY_SO', 'PENYUSUTAN', 'VARIANCE', 'SOLD_ITEM', 'RUMUS', 'UMUM'];
+    }
+
+    function isValidTab(tab) {
+      return tab in ['INTITO', 'WASTE', 'PROCESS', 'DAILY_SO', 'PENYUSUTAN', 'VARIANCE', 'SOLD_ITEM', 'LAINNYA'];
+    }
+
+    function isValidLearningNote(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'category', 'content', 'mastery', 'pinned', 'tags', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'title', 'category', 'content', 'mastery', 'pinned', 'tags', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.category is string && isValidNoteCategory(data.category) &&
+        data.content is string && data.content.size() <= 20000 &&
+        data.mastery is string && data.mastery in ['BARU', 'LATIHAN', 'PAHAM'] &&
+        data.pinned is bool &&
+        isValidShortList(data.tags, 10) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStoreNote(data) {
+      return data.keys().hasAll([
+          'ownerId', 'storeName', 'region', 'picName', 'characteristics', 'generalNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'storeName', 'region', 'picName', 'characteristics', 'generalNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 120 &&
+        data.region is string && data.region.size() <= 60 &&
+        data.picName is string && data.picName.size() <= 120 &&
+        data.characteristics is string && data.characteristics.size() <= 5000 &&
+        data.generalNotes is string && data.generalNotes.size() <= 10000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStoreIssue(data, storeNoteId) {
+      return data.keys().hasAll([
+          'ownerId', 'storeNoteId', 'title', 'tab', 'incidentDate', 'severity', 'status',
+          'chronology', 'rootCause', 'solution', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'storeNoteId', 'title', 'tab', 'incidentDate', 'severity', 'status',
+          'chronology', 'rootCause', 'solution', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.storeNoteId) &&
+        data.storeNoteId == storeNoteId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.tab is string && isValidTab(data.tab) &&
+        data.incidentDate is string && data.incidentDate.size() <= 20 &&
+        (data.incidentDate == '' || data.incidentDate.matches('^\\d{4}-\\d{2}-\\d{2}$')) &&
+        data.severity is string && data.severity in ['RENDAH', 'SEDANG', 'TINGGI'] &&
+        data.status is string && data.status in ['TERBUKA', 'DIPANTAU', 'SELESAI'] &&
+        data.chronology is string && data.chronology.size() <= 8000 &&
+        data.rootCause is string && data.rootCause.size() <= 5000 &&
+        data.solution is string && data.solution.size() <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCaseBreakdown(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'storeName', 'tab', 'confidence', 'symptoms', 'dataSnapshot',
+          'checklist', 'whys', 'rootCauseCategory', 'rootCauseSummary', 'solution', 'keyTakeaway',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'title', 'storeName', 'tab', 'confidence', 'symptoms', 'dataSnapshot',
+          'checklist', 'whys', 'rootCauseCategory', 'rootCauseSummary', 'solution', 'keyTakeaway',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.storeName is string && data.storeName.size() <= 120 &&
+        data.tab is string && isValidTab(data.tab) &&
+        data.confidence is string && data.confidence in ['HIPOTESIS', 'TERBUKTI'] &&
+        data.symptoms is string && data.symptoms.size() <= 5000 &&
+        data.dataSnapshot is string && data.dataSnapshot.size() <= 3000 &&
+        isValidShortList(data.checklist, 10) &&
+        isValidShortList(data.whys, 5) &&
+        data.rootCauseCategory is string && data.rootCauseCategory in ['HUMAN_ERROR', 'RUMUS_SHEET', 'OPERASIONAL', 'UOM_KONVERSI', 'DOKUMEN_SJ', 'LAINNYA'] &&
+        data.rootCauseSummary is string && data.rootCauseSummary.size() <= 4000 &&
+        data.solution is string && data.solution.size() <= 4000 &&
+        data.keyTakeaway is string && data.keyTakeaway.size() <= 3000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function hasValidParentStore(userId, storeNoteId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/storeNotes/$(storeNoteId)) &&
+        get(/databases/$(database)/documents/users/$(userId)/storeNotes/$(storeNoteId)).data.ownerId == request.auth.uid;
+    }
+
+    // Personal Data Analyst Study Notes
+    match /users/{userId}/notes/{noteId} {
+      allow get: if isOwner(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(noteId) &&
+        isValidLearningNote(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId) && isValidId(noteId) &&
+        isValidLearningNote(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'content', 'mastery', 'pinned', 'tags', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Store Profiles & Notes
+    match /users/{userId}/storeNotes/{storeNoteId} {
+      allow get: if isOwner(userId) && isValidId(storeNoteId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(storeNoteId) &&
+        isValidStoreNote(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId) && isValidId(storeNoteId) &&
+        isValidStoreNote(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'storeName', 'region', 'picName', 'characteristics', 'generalNotes', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(storeNoteId) && existing().ownerId == request.auth.uid;
+
+      // Issue Logs attached to a StoreNote (Master Gate relational sync)
+      match /issues/{issueId} {
+        allow get: if isOwner(userId) && isValidId(storeNoteId) && isValidId(issueId) &&
+          existing().ownerId == request.auth.uid &&
+          hasValidParentStore(userId, storeNoteId);
+        allow list: if isOwner(userId) && isValidId(storeNoteId) &&
+          existing().ownerId == request.auth.uid &&
+          hasValidParentStore(userId, storeNoteId);
+        allow create: if isVerifiedOwner(userId) && isValidId(storeNoteId) && isValidId(issueId) &&
+          isValidStoreIssue(incoming(), storeNoteId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasValidParentStore(userId, storeNoteId);
+        allow update: if isVerifiedOwner(userId) && isValidId(storeNoteId) && isValidId(issueId) &&
+          isValidStoreIssue(incoming(), storeNoteId) &&
+          existing().ownerId == request.auth.uid &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().storeNoteId == existing().storeNoteId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'tab', 'incidentDate', 'severity', 'status',
+            'chronology', 'rootCause', 'solution', 'updatedAt'
+          ]) &&
+          hasValidParentStore(userId, storeNoteId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(storeNoteId) && isValidId(issueId) &&
+          existing().ownerId == request.auth.uid &&
+          hasValidParentStore(userId, storeNoteId);
+      }
+    }
+
+    // Structured 5 Whys Problem Breakdown Lab
+    match /users/{userId}/caseBreakdowns/{caseId} {
+      allow get: if isOwner(userId) && isValidId(caseId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(caseId) &&
+        isValidCaseBreakdown(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId) && isValidId(caseId) &&
+        isValidCaseBreakdown(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'storeName', 'tab', 'confidence', 'symptoms', 'dataSnapshot',
+          'checklist', 'whys', 'rootCauseCategory', 'rootCauseSummary', 'solution', 'keyTakeaway',
+          'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(caseId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}
