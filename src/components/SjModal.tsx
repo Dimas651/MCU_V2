@@ -585,10 +585,22 @@ export function SjModal({
               1 Clear · 2 Confirm · 3 Not Clear · ↑↓ Item
             </span>
           </div>
-          {tab === 'WASTE' && (group.remark || group.info) && (
-            <div className="mb-2.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-              <span className="font-semibold text-slate-900">Keterangan: </span>
-              <span>{[group.remark, group.info].filter(Boolean).join(' · ')}</span>
+          {tab === 'WASTE' && (group.kategori || group.remark || group.info) && (
+            <div className="mb-2.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 space-y-1">
+              {group.kategori && (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="font-semibold text-slate-500">Kategori:</span>
+                  <span className="font-bold text-slate-900">{group.kategori}</span>
+                </div>
+              )}
+              {(group.remark || group.info) && (
+                <div>
+                  <span className="font-semibold text-slate-500">Keterangan: </span>
+                  <span className="text-slate-800">
+                    {[group.remark, group.info].filter(Boolean).join(' · ')}
+                  </span>
+                </div>
+              )}
             </div>
           )}
           {visibleItems.map((it, idx) => {
