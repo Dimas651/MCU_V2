@@ -1771,11 +1771,34 @@ export async function resolveImgurPreview(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url: cleanUrl }),
     });
-    const json = (await res.json()) as {
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    const rawText = await res.text();
+    if (!contentType.includes('application/json')) {
+      return {
+        success: false,
+        error:
+          "Preview otomatis belum aktif di server ini. Gunakan tombol 'Imgur' di kanan atas untuk membuka foto.",
+      };
+    }
+
+    let json: {
       success: boolean;
       images?: string[];
       error?: string;
     };
+    try {
+      json = JSON.parse(rawText) as {
+        success: boolean;
+        images?: string[];
+        error?: string;
+      };
+    } catch {
+      return {
+        success: false,
+        error:
+          "Preview otomatis tidak dapat dibaca. Gunakan tombol 'Imgur' untuk membuka foto.",
+      };
+    }
     const validImages = Array.isArray(json.images)
       ? json.images
           .map((u) => String(u || '').trim())
