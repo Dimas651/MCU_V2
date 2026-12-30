@@ -1,4 +1,4 @@
-export type McuSubApp = 'CHECK' | 'ARFI';
+export type McuSubApp = 'CHECK' | 'ARFI' | 'CRITICAL';
 
 export type ArfiTabKey = 'RECAP' | 'FINDING' | 'STATUS' | 'LOCK' | 'ADJUST';
 

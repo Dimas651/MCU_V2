@@ -27,6 +27,7 @@ import { AutoAnalystView } from './components/AutoAnalystView';
 import type { McuSubApp } from './types/arfi';
 import { CompareModal } from './components/CompareModal';
 import { ConfirmMutationModal } from './components/ConfirmMutationModal';
+import { CriticalFindingView } from './components/CriticalFindingView';
 import {
   DailySoAdjustModal,
   type DailySoAdjustContext,
@@ -2273,14 +2274,14 @@ export default function App() {
             <div
               role="tablist"
               aria-label="Pilih Sub App MCU"
-              className="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-700/80 shrink-0"
+              className="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-700/80 overflow-x-auto max-w-full"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeSubApp === 'CHECK'}
                 onClick={() => setActiveSubApp('CHECK')}
-                className={`min-h-[32px] px-2.5 sm:px-3.5 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`min-h-[32px] px-2.5 sm:px-3.5 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                   activeSubApp === 'CHECK'
                     ? 'bg-white text-slate-950 shadow-xs'
                     : 'text-slate-300 hover:text-white'
@@ -2293,13 +2294,26 @@ export default function App() {
                 role="tab"
                 aria-selected={activeSubApp === 'ARFI'}
                 onClick={() => setActiveSubApp('ARFI')}
-                className={`min-h-[32px] px-2.5 sm:px-3.5 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`min-h-[32px] px-2.5 sm:px-3.5 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                   activeSubApp === 'ARFI'
                     ? 'bg-cyan-400 text-slate-950 shadow-xs'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
                 ARFI
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeSubApp === 'CRITICAL'}
+                onClick={() => setActiveSubApp('CRITICAL')}
+                className={`min-h-[32px] px-2.5 sm:px-3.5 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+                  activeSubApp === 'CRITICAL'
+                    ? 'bg-rose-500 text-white shadow-xs'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                Critical Finding
               </button>
             </div>
           </div>
@@ -3526,6 +3540,35 @@ export default function App() {
           token={token}
           userEmail={user?.email || ''}
           folderConfig={folderConfig}
+          onAuthError={handleWorkspaceError}
+        />
+      </div>
+
+      <div
+        className={
+          activeSubApp === 'CRITICAL'
+            ? 'max-w-6xl mx-auto px-4 sm:px-6 pt-4'
+            : 'hidden'
+        }
+      >
+        <CriticalFindingView
+          isActive={activeSubApp === 'CRITICAL'}
+          token={token}
+          years={years}
+          months={months}
+          selectedYear={selectedYear}
+          selectedMonth={selectedMonth}
+          selectedMonthName={selectedMonthName}
+          stores={stores}
+          periodLoading={periodLoading}
+          onChangePeriod={(y, m) => {
+            setSsId('');
+            resetAllTabs();
+            if (token) void fetchPeriods(token, y, m);
+          }}
+          onRefreshPeriods={() => {
+            if (token) void fetchPeriods(token, selectedYear, selectedMonth);
+          }}
           onAuthError={handleWorkspaceError}
         />
       </div>
