@@ -3,6 +3,7 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
+  ArrowUpDown,
   CheckCircle2,
   Loader2,
   Play,
@@ -114,6 +115,8 @@ const LEVEL_RANK: Record<HealthLevel, number> = {
   HEALTHY: 2,
 };
 
+type HealthSortMode = 'PRIORITY' | 'PENDING_DESC' | 'NAME_ASC' | 'OVERUSE_DESC';
+
 export function StoreHealthDashboard({
   stores,
   year,
@@ -162,6 +165,7 @@ export function StoreHealthDashboard({
     return matched && matched.storeNames.length > 0 ? 'MY_HANDLES' : 'ALL';
   });
   const [levelFilter, setLevelFilter] = useState<'ALL' | HealthLevel>('ALL');
+  const [sortBy, setSortBy] = useState<HealthSortMode>('PRIORITY');
   const cancelRef = useRef(false);
 
   const MY_HANDLES_KEY = 'MY_HANDLES';
@@ -434,6 +438,25 @@ export function StoreHealthDashboard({
       })
       .sort((a, b) => {
         if (a.status !== b.status) return a.status === 'ok' ? -1 : 1;
+        if (sortBy === 'PENDING_DESC') {
+          return (
+            b.pending - a.pending ||
+            b.notClear - a.notClear ||
+            b.overuseRp - a.overuseRp ||
+            a.store.name.localeCompare(b.store.name)
+          );
+        }
+        if (sortBy === 'NAME_ASC') {
+          return a.store.name.localeCompare(b.store.name);
+        }
+        if (sortBy === 'OVERUSE_DESC') {
+          return (
+            b.overuseRp - a.overuseRp ||
+            b.actualNegCount - a.actualNegCount ||
+            b.pending - a.pending ||
+            a.store.name.localeCompare(b.store.name)
+          );
+        }
         return (
           LEVEL_RANK[a.level] - LEVEL_RANK[b.level] ||
           b.notClear - a.notClear ||
@@ -444,7 +467,7 @@ export function StoreHealthDashboard({
           a.store.name.localeCompare(b.store.name)
         );
       });
-  }, [regionRows, search, levelFilter]);
+  }, [regionRows, search, levelFilter, sortBy]);
 
   const summary = useMemo(() => {
     let critical = 0;
@@ -762,15 +785,32 @@ export function StoreHealthDashboard({
               ))}
             </div>
 
-            <div className="relative w-full sm:w-56">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari store / region..."
-                className="w-full min-h-[36px] pl-8 pr-3 py-1 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-500"
-              />
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+              <div className="relative flex items-center shrink-0">
+                <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+                <select
+                  aria-label="Urutkan store"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as HealthSortMode)}
+                  className="min-h-[36px] pl-8 pr-7 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 cursor-pointer"
+                >
+                  <option value="PRIORITY">Urut: Prioritas</option>
+                  <option value="PENDING_DESC">Pending Tertinggi</option>
+                  <option value="OVERUSE_DESC">Overuse Tertinggi</option>
+                  <option value="NAME_ASC">Nama A–Z</option>
+                </select>
+              </div>
+
+              <div className="relative flex-1 sm:w-52">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Cari store / region..."
+                  className="w-full min-h-[36px] pl-8 pr-3 py-1 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-500"
+                />
+              </div>
             </div>
           </div>
 

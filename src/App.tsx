@@ -101,6 +101,8 @@ import {
 import { findBestOpponentStore } from './utils/storeMatch';
 
 const FOLDER_PREF_KEY = 'mcu_root_folder_config_v1';
+const SHOW_SOLD_ITEM_MENU = false;
+const SHOW_AUTO_ANALYST_MENU = false;
 
 const EMPTY_TAB = (sheetName: string): ParsedSheetTab => ({
   found: false,
@@ -2608,7 +2610,13 @@ export default function App() {
                   ],
                   ['ANALYST', 'Auto Store Analyst Problem', null, false],
                 ] as const
-              ).map(([key, label, cnt, isAlertBadge]) => (
+              )
+                .filter(([key]) => {
+                  if (key === 'SOLD_ITEM' && !SHOW_SOLD_ITEM_MENU) return false;
+                  if (key === 'ANALYST' && !SHOW_AUTO_ANALYST_MENU) return false;
+                  return true;
+                })
+                .map(([key, label, cnt, isAlertBadge]) => (
                 <button
                   key={key}
                   type="button"
@@ -2904,7 +2912,7 @@ export default function App() {
         )}
 
         {/* SOLD ITEM ESB VERIFICATION (PERSISTENT ACROSS TAB SWITCHES & RELOADS) */}
-        {ssId && (
+        {SHOW_SOLD_ITEM_MENU && ssId && (
           <div
             className={
               !showHealthDashboard && !storeLoading && !storeError && activeTab === 'SOLD_ITEM'
@@ -3023,7 +3031,7 @@ export default function App() {
               })
             }
           />
-        ) : activeTab === 'SOLD_ITEM' ? (
+        ) : SHOW_SOLD_ITEM_MENU && activeTab === 'SOLD_ITEM' ? (
           <MatrixSheetView
             data={soldItem}
             year={selectedYear}
@@ -3040,7 +3048,7 @@ export default function App() {
               })
             }
           />
-        ) : activeTab === 'ANALYST' ? null : !curTabData.found ? (
+        ) : SHOW_AUTO_ANALYST_MENU && activeTab === 'ANALYST' ? null : !curTabData.found ? (
           <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
             <div className="text-sm text-slate-600">
               Sheet{' '}
@@ -3471,7 +3479,7 @@ export default function App() {
           </div>
         )}
 
-        {ssId && (
+        {SHOW_AUTO_ANALYST_MENU && ssId && (
           <div
             className={
               !showHealthDashboard && !storeLoading && !storeError && activeTab === 'ANALYST'
